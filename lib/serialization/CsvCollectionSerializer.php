@@ -68,7 +68,7 @@ class CsvCollectionSerializer extends CollectionSerialization
                 }
             }
 
-            fputcsv($stream, $headers, CsvSerializer::$delimiter, CsvSerializer::$enclosure);
+            fputcsv($stream, $headers, CsvSerializer::$delimiter, CsvSerializer::$enclosure, escape: '\\');
         }
 
         if ($this->get_options('only_header') !== true) {
@@ -85,7 +85,7 @@ class CsvCollectionSerializer extends CollectionSerialization
                     }
                 }
 
-                fputcsv($stream, $model, CsvSerializer::$delimiter, CsvSerializer::$enclosure);
+                fputcsv($stream, $model, CsvSerializer::$delimiter, CsvSerializer::$enclosure, escape: '\\');
 
             }
         }

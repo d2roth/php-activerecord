@@ -74,11 +74,11 @@ class ModelCollection extends \ArrayObject {
      */
     public function __call($func, $argv)
     {
-        if (!is_callable($func) || substr($func, 0, 6) !== 'array_')
+        if (!is_callable($func) || !str_starts_with($func, 'array_'))
         {
-            throw new \BadMethodCallException(__CLASS__.'->'.$func);
+            throw new \BadMethodCallException(self::class.'->'.$func);
         }
-        return call_user_func_array($func, array_merge(array($this->getArrayCopy()), $argv));
+        return call_user_func_array($func, array_merge([$this->getArrayCopy()], $argv));
     }
 
     /**
@@ -123,7 +123,7 @@ class ModelCollection extends \ArrayObject {
      * @param array $options An array containing options for csv serialization (see {@link Serialization} for valid options)
      * @return string CSV representation of model list
      */
-    public function to_csv(array $options=array())
+    public function to_csv(array $options=[])
     {
         return $this->_serialize('Csv', $options);
     }
@@ -135,7 +135,7 @@ class ModelCollection extends \ArrayObject {
      * @param array $options An array containing options for json serialization (see {@link Serialization} for valid options)
      * @return array Array representation of model list
      */
-    public function to_array(array $options=array())
+    public function to_array(array $options=[])
     {
         return $this->_serialize('Array', $options);
     }
@@ -147,7 +147,7 @@ class ModelCollection extends \ArrayObject {
      * @param array $options An array containing options for json serialization (see {@link Serialization} for valid options)
      * @return string JSON representation of model list
      */
-    public function to_json(array $options=array())
+    public function to_json(array $options=[])
     {
         return $this->_serialize('Json', $options);
     }

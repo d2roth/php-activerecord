@@ -24,7 +24,7 @@ class PgsqlAdapter extends Connection
         parent::__construct($info);
     }
 
-    public function query($sql, &$values=array())
+    public function query($sql, &$values=[])
     {
         if (!empty($this->schema)) {
             $sql = preg_replace('/(from|join)\s+(\w+[^\w\(\.])/i', "$1 {$this->schema}.$2", $sql);
@@ -71,7 +71,7 @@ class PgsqlAdapter extends Connection
         	AND a.attnum = ANY (pg_index.indkey)
         	AND pg_index.indisprimary = 't'
       		) IS NOT NULL AS pk,      
-      		REGEXP_REPLACE(REGEXP_REPLACE(REGEXP_REPLACE((SELECT pg_attrdef.adsrc
+            REGEXP_REPLACE(REGEXP_REPLACE(REGEXP_REPLACE((SELECT pg_catalog.pg_get_expr(pg_attrdef.adbin, pg_attrdef.adrelid)
         	FROM pg_attrdef
         	WHERE c.oid = pg_attrdef.adrelid
         	AND pg_attrdef.adnum=a.attnum
@@ -86,8 +86,10 @@ class PgsqlAdapter extends Connection
 			ORDER BY a.attnum
 			";
 
-        $values = explode('.', $table);
-		return parent::query($sql,$values);
+        $values = str_contains($table, '.')
+			? explode('.', $table, 2)
+			: ['public', $table];
+		return parent::query($sql, $values);
 	}
 
 	public function query_for_tables()
@@ -104,7 +106,7 @@ class PgsqlAdapter extends Connection
 		$c->pk				= ($column['pk'] ? true : false);
 		$c->auto_increment	= false;
 
-		if (substr($column['type'],0,9) == 'timestamp')
+		if (str_starts_with($column['type'], 'timestamp'))
 		{
 			$c->raw_type = 'datetime';
 			$c->length = 19;
@@ -146,19 +148,19 @@ class PgsqlAdapter extends Connection
 
 	public function native_database_types()
 	{
-		return array(
+		return [
 			'primary_key' => 'serial primary key',
-			'string' => array('name' => 'character varying', 'length' => 255),
-			'text' => array('name' => 'text'),
-			'integer' => array('name' => 'integer'),
-			'float' => array('name' => 'float'),
-			'datetime' => array('name' => 'datetime'),
-			'timestamp' => array('name' => 'timestamp'),
-			'time' => array('name' => 'time'),
-			'date' => array('name' => 'date'),
-			'binary' => array('name' => 'binary'),
-			'boolean' => array('name' => 'boolean')
-		);
+			'string' => ['name' => 'character varying', 'length' => 255],
+			'text' => ['name' => 'text'],
+			'integer' => ['name' => 'integer'],
+			'float' => ['name' => 'float'],
+			'datetime' => ['name' => 'datetime'],
+			'timestamp' => ['name' => 'timestamp'],
+			'time' => ['name' => 'time'],
+			'date' => ['name' => 'date'],
+			'binary' => ['name' => 'binary'],
+			'boolean' => ['name' => 'boolean']
+		];
 	}
 
 }

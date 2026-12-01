@@ -38,7 +38,6 @@ use ActiveRecord\ModelCollection;
 abstract class CollectionSerialization
 {
     protected $collection;
-    protected $options;
 
     /**
      * Constructs a {@link CollectionSerialization} object.
@@ -47,10 +46,9 @@ abstract class CollectionSerialization
      * @param array &$options Options for serialization
      * @return CollectionSerialization
      */
-    public function __construct(ModelCollection $collection, &$options)
+    public function __construct(ModelCollection $collection, protected $options)
     {
         $this->collection = $collection;
-        $this->options = $options;
     }
 
     /**
@@ -59,7 +57,7 @@ abstract class CollectionSerialization
      */
     public function to_array() {
 
-        $array = array();
+        $array = [];
 
         foreach ($this->collection as $model) {
             $model_to_array = $model->to_array($this->options);

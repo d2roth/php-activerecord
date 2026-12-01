@@ -48,7 +48,7 @@ class Config extends Singleton
 	 *
 	 * @var array
 	 */
-	private $connections = array();
+	private $connections = [];
 
 	/**
 	 * Directory for the auto_loading of model classes.
@@ -78,7 +78,7 @@ class Config extends Singleton
 	 *
 	 * @var string
 	 */
-	private $date_class = 'ActiveRecord\\DateTime';
+	private $date_class = \ActiveRecord\DateTime::class;
 
 	/**
 	 * The format to serialize DateTime values into.
@@ -272,17 +272,19 @@ class Config extends Singleton
 
 	public function set_date_class($date_class)
 	{
-		try {
-			$klass = Reflections::instance()->add($date_class)->get($date_class);
-		} catch (\ReflectionException $e) {
-			throw new ConfigException("Cannot find date class");
+		if( !is_null( $date_class ) ){
+			try {
+				$klass = Reflections::instance()->add($date_class)->get($date_class);
+			} catch (\ReflectionException) {
+				throw new ConfigException("Cannot find date class");
+			}
+
+			if (!$klass->hasMethod('format') || !$klass->getMethod('format')->isPublic())
+				throw new ConfigException('Given date class must have a "public format($format = null)" method');
+
+			if (!$klass->hasMethod('createFromFormat') || !$klass->getMethod('createFromFormat')->isPublic())
+				throw new ConfigException('Given date class must have a "public static createFromFormat($format, $time)" method');
 		}
-
-		if (!$klass->hasMethod('format') || !$klass->getMethod('format')->isPublic())
-			throw new ConfigException('Given date class must have a "public format($format = null)" method');
-
-		if (!$klass->hasMethod('createFromFormat') || !$klass->getMethod('createFromFormat')->isPublic())
-			throw new ConfigException('Given date class must have a "public static createFromFormat($format, $time)" method');
 
 		$this->date_class = $date_class;
 	}
@@ -326,7 +328,7 @@ class Config extends Singleton
 	 * @param string $url Url to your cache server.
 	 * @param array $options Array of options
 	 */
-	public function set_cache($url, $options=array())
+	public function set_cache($url, $options=[])
 	{
 		Cache::initialize($url,$options);
 	}

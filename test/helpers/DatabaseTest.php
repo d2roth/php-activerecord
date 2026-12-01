@@ -74,16 +74,21 @@ class DatabaseTest extends SnakeCase_PHPUnit_Framework_TestCase
 	 */
 	public function assert_sql_has($needle, $haystack)
 	{
-		$needle = str_replace(array('"','`'),'',$needle);
-		$haystack = str_replace(array('"','`'),'',$haystack);
+		$needle = str_replace(['"','`'],'',$needle);
+		$haystack = str_replace(['"','`'],'',$haystack);
 		$this->assertStringContainsString($needle, $haystack);
 	}
 
 	public function assert_sql_doesnt_has($needle, $haystack)
 	{
-		$needle = str_replace(array('"','`'),'',$needle);
-		$haystack = str_replace(array('"','`'),'',$haystack);
+		$needle = str_replace(['"','`'],'',$needle);
+		$haystack = str_replace(['"','`'],'',$haystack);
 		$this->assertStringNotContainsString($needle, $haystack);
 	}
+
+	// #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    // public function test_database_connects(): never{
+	// 	$this->markTestIncomplete('Need to test something');
+	// }
 }
 ?>

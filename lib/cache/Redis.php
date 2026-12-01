@@ -26,11 +26,11 @@ class Redis
      */
     public function __construct($options)
     {
-        $connection = array(
+        $connection = [
             'host'      => $options['host'],
-            'port'      => isset($options['port']) ? $options['port'] : self::DEFAULT_PORT,
+            'port'      => $options['port'] ?? self::DEFAULT_PORT,
             'async'     => false,
-        );
+        ];
 
         if (isset($options['pass'])) {
             $connection['password'] = $options['pass'];

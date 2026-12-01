@@ -17,11 +17,12 @@ class CacheTest extends SnakeCase_PHPUnit_Framework_TestCase
 	public function tear_down()
 	{
 		Cache::flush();
+		Cache::initialize(null);
 	}
 
 	private function cache_get()
 	{
-		return Cache::get("1337", function() { return "abcd"; });
+		return Cache::get("1337", fn() => "abcd");
 	}
 
 	public function test_initialize()
@@ -46,13 +47,15 @@ class CacheTest extends SnakeCase_PHPUnit_Framework_TestCase
 		$this->assert_equals("abcd", Cache::$adapter->read("1337"));
 	}
 
-	public function test_get_does_not_execute_closure_on_cache_hit()
+    public function test_get_does_not_execute_closure_on_cache_hit()
 	{
 		$this->cache_get();
-		Cache::get("1337", function() { throw new Exception("I better not execute!"); });
+		$called = false;
+		Cache::get("1337", function() use (&$called): void { 
+			$called = true;
+		 });
 
-		// Keeps this test from being marked risky
-		$this->addToAssertionCount(1);
+		$this->assertFalse($called);
 	}
 
 	public function test_cache_adapter_returns_false_on_cache_miss()
@@ -85,7 +88,7 @@ class CacheTest extends SnakeCase_PHPUnit_Framework_TestCase
 	public function test_exception_when_connect_fails()
 	{
 		$this->expectException(ActiveRecord\CacheException::class);
-		$this->expectExceptionMessage("Can't connect");
+		$this->expectExceptionMessageIsOrContains("Can't connect");
 		Cache::initialize('memcache://127.0.0.1:1234');
 	}
 }

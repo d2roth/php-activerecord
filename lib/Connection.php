@@ -67,16 +67,16 @@ abstract class Connection
 	 * Database's datetime format
 	 * @var string
 	 */
-	static $datetime_format = 'Y-m-d H:i:s T';
+	static $datetime_format = 'Y-m-d H:i:s';
 	/**
 	 * Default PDO options to set for each connection.
 	 * @var array
 	 */
-	static $PDO_OPTIONS = array(
+	static $PDO_OPTIONS = [
 		PDO::ATTR_CASE => PDO::CASE_LOWER,
 		PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
 		PDO::ATTR_ORACLE_NULLS => PDO::NULL_NATURAL,
-		PDO::ATTR_STRINGIFY_FETCHES => false);
+		PDO::ATTR_STRINGIFY_FETCHES => false];
 	/**
 	 * The quote character for stuff like column and field names.
 	 * @var string
@@ -103,7 +103,7 @@ abstract class Connection
 	{
 		$config = Config::instance();
 
-		if (!$connection_string_or_connection_name || strpos($connection_string_or_connection_name, '://') === false)
+		if (!$connection_string_or_connection_name || !str_contains($connection_string_or_connection_name, '://'))
 		{
 			$connection_string = $connection_string_or_connection_name ?
 				$config->get_connection($connection_string_or_connection_name) :
@@ -184,8 +184,8 @@ abstract class Connection
 		$info->protocol = $url['scheme'];
 		$info->host = $url['host'];
 		$info->db = isset($url['path']) ? substr($url['path'], 1) : null;
-		$info->user = isset($url['user']) ? $url['user'] : null;
-		$info->pass = isset($url['pass']) ? $url['pass'] : null;
+		$info->user = $url['user'] ?? null;
+		$info->pass = $url['pass'] ?? null;
 
 		$allow_blank_db = ($info->protocol == 'sqlite');
 
@@ -203,7 +203,7 @@ abstract class Connection
 				$info->host = $matches[1][0];
 				$info->db = $matches[2][0];
 			}
-		} elseif (substr($info->host, 0, 8) == 'windows(')
+		} elseif (str_starts_with($info->host, 'windows('))
 		{
 			$info->host = urldecode(substr($info->host, 8) . '/' . substr($info->db, 0, -1));
 			$info->db = null;
@@ -215,7 +215,7 @@ abstract class Connection
 		if (isset($url['port']))
 			$info->port = $url['port'];
 
-		if (strpos($connection_url, 'decode=true') !== false)
+		if (str_contains($connection_url, 'decode=true'))
 		{
 			if ($info->user)
 				$info->user = urldecode($info->user);
@@ -227,7 +227,7 @@ abstract class Connection
 		if (isset($url['query']))
 		{
 			foreach (explode('/&/', $url['query']) as $pair) {
-				list($name, $value) = explode('=', $pair);
+				[$name, $value] = explode('=', $pair);
 
 				if ($name == 'charset')
 					$info->charset = $value;
@@ -274,7 +274,7 @@ abstract class Connection
 	 */
 	public function columns($table)
 	{
-		$columns = array();
+		$columns = [];
 		$sth = $this->query_column_info($table);
 
 		while (($row = $sth->fetch())) {
@@ -313,7 +313,7 @@ abstract class Connection
 	 * @param array &$values Optional array of bind values
 	 * @return mixed A result set object
 	 */
-	public function query($sql, &$values=array())
+	public function query($sql, &$values=[])
 	{
 		if ($this->logging)
 		{
@@ -348,7 +348,7 @@ abstract class Connection
 	 * @param array &$values Optional array of values to bind to the query.
 	 * @return string
 	 */
-	public function query_and_fetch_one($sql, &$values=array())
+	public function query_and_fetch_one($sql, &$values=[])
 	{
 		$sth = $this->query($sql, $values);
 		$row = $sth->fetch(PDO::FETCH_NUM);
@@ -376,7 +376,7 @@ abstract class Connection
 	 */
 	public function tables()
 	{
-		$tables = array();
+		$tables = [];
 		$sth = $this->query_for_tables();
 
 		while (($row = $sth->fetch(PDO::FETCH_NUM)))
@@ -417,7 +417,7 @@ abstract class Connection
 	 *
 	 * @return boolean
 	 */
-	function supports_sequences()
+	public function supports_sequences()
 	{
 		return false;
 	}
@@ -510,7 +510,7 @@ abstract class Connection
 	 * @param int $limit Maximum number of rows to return.
 	 * @return string The SQL query that will limit results to specified parameters
 	 */
-	abstract function limit($sql, $offset, $limit);
+	abstract public function limit($sql, $offset, $limit);
 
 	/**
 	 * Query for column meta info and return statement handle.
@@ -526,12 +526,12 @@ abstract class Connection
 	 *
 	 * @return PDOStatement
 	 */
-	abstract function query_for_tables();
+	abstract public function query_for_tables();
 
 	/**
 	 * Executes query to specify the character set for this connection.
 	 */
-	abstract function set_encoding($charset);
+	abstract public function set_encoding($charset);
 
 	/*
 	 * Returns an array mapping of native database types

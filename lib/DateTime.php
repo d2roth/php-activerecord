@@ -33,7 +33,7 @@ namespace ActiveRecord;
  * @package ActiveRecord
  * @see http://php.net/manual/en/class.datetime.php
  */
-class DateTime extends \DateTime implements DateTimeInterface
+class DateTime extends \DateTime implements DateTimeInterface, \Stringable
 {
 	/**
 	 * Default format used for format() and __toString()
@@ -43,7 +43,7 @@ class DateTime extends \DateTime implements DateTimeInterface
 	/**
 	 * Pre-defined format strings.
 	 */
-	public static $FORMATS = array(
+	public static $FORMATS = [
 		'db'      => 'Y-m-d H:i:s',
 		'number'  => 'YmdHis',
 		'time'    => 'H:i',
@@ -59,7 +59,7 @@ class DateTime extends \DateTime implements DateTimeInterface
 		'rfc2822' => \DateTime::RFC2822,
 		'rfc3339' => \DateTime::RFC3339,
 		'rss'     => \DateTime::RSS,
-		'w3c'     => \DateTime::W3C);
+		'w3c'     => \DateTime::W3C];
 
 	private $model;
 	private $attribute_name;
@@ -117,7 +117,7 @@ class DateTime extends \DateTime implements DateTimeInterface
 	 * This needs to be overriden so it returns an instance of this class instead of PHP's \DateTime.
 	 * See http://php.net/manual/en/datetime.createfromformat.php
 	 */
-	public static function createFromFormat(string $format, string $datetime, \DateTimeZone $timezone = null): DateTime|false
+	public static function createFromFormat(string $format, string $datetime, ?\DateTimeZone $timezone = null): DateTime|false
 	{
 		$phpDate = $timezone ? parent::createFromFormat($format, $datetime, $timezone) : parent::createFromFormat($format, $datetime);
 		if (!$phpDate)
@@ -128,7 +128,7 @@ class DateTime extends \DateTime implements DateTimeInterface
 		return $ourDate;
 	}
 
-	public function __toString()
+	public function __toString(): string
 	{
 		return $this->format();
 	}
@@ -183,7 +183,7 @@ class DateTime extends \DateTime implements DateTimeInterface
 		return parent::setTimezone($timezone);
 	}
 	
-	public function modify(string $modifier): DateTime|false
+	public function modify(string $modifier): DateTime
 	{
 		$this->flag_dirty();
 		return parent::modify($modifier);
