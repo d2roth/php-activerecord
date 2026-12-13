@@ -48,7 +48,9 @@ class DatabaseTest extends SnakeCase_PHPUnit_Framework_TestCase
 
 	public function tear_down()
 	{
-		ActiveRecord\Config::instance()->set_date_class($this->original_date_class);
+		// Null when set_up() skipped the test before saving it
+		if ($this->original_date_class)
+			ActiveRecord\Config::instance()->set_date_class($this->original_date_class);
 		if ($this->original_default_connection)
 			ActiveRecord\Config::instance()->set_default_connection($this->original_default_connection);
 	}

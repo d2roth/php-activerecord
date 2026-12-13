@@ -262,7 +262,7 @@ class RelationshipTest extends DatabaseTest
 	public function test_has_many_with_select()
 	{
 		$this->expectException(ActiveRecord\UndefinedPropertyException::class);
-		$this->expectExceptionMessageIsOrContains('description');
+		$this->expectExceptionMessageMatches('/' . preg_quote('description', '/') . '/');
 		Venue::$has_many[0]['select'] = 'title, type';
 		$venue = $this->get_relationship();
 		$this->assert_default_has_many($venue);

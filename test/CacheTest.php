@@ -88,7 +88,7 @@ class CacheTest extends SnakeCase_PHPUnit_Framework_TestCase
 	public function test_exception_when_connect_fails()
 	{
 		$this->expectException(ActiveRecord\CacheException::class);
-		$this->expectExceptionMessageIsOrContains("Can't connect");
+		$this->expectExceptionMessageMatches('/' . preg_quote("Can't connect", '/') . '/');
 		Cache::initialize('memcache://127.0.0.1:1234');
 	}
 }
