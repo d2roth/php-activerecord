@@ -121,7 +121,12 @@ function has_absolute_namespace($class_name)
  */
 function all($needle, array $haystack)
 {
-    return array_all($haystack, fn($value) => !($value !== $needle));
+	foreach ($haystack as $value)
+	{
+		if ($value !== $needle)
+			return false;
+	}
+	return true;
 }
 
 function collect(&$enumerable, $name_or_closure)
